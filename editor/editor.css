@@ -47,6 +47,7 @@ input[type=color]{width:38px;height:28px;padding:1px;border:1px solid var(--line
 .rnum{height:26px;width:54px!important;font-size:12px}
 .rnum.xs{width:46px!important;margin-left:4px}
 .rlbl{display:flex;align-items:center;font-size:12px;color:var(--muted)}
+.rsep{width:1px;height:20px;background:#e2e2e8;margin:0 4px}
 /* 色ボタン（左：前回の色を適用／右▾：パレット） */
 .split{display:inline-flex;align-items:stretch;border:1px solid transparent;border-radius:5px}
 .split:hover{border-color:#d6dce6}
@@ -130,7 +131,7 @@ main{flex:1;display:flex;min-height:0}
 #selBox.multi{outline:1px dashed var(--accent)}
 #selBox.multi .h{display:none}
 .mbox{position:fixed;outline:2px solid var(--accent);pointer-events:none}
-.mbox.primary{outline-width:3px}
+.mbox.anchor{outline-width:4px;outline-color:#1e40af}
 #marquee{position:fixed;border:1px solid var(--accent);background:rgba(37,99,235,.08);pointer-events:none}
 .h[data-h=nw]{left:0;top:0;cursor:nwse-resize}.h[data-h=n]{left:50%;top:0;cursor:ns-resize}.h[data-h=ne]{left:100%;top:0;cursor:nesw-resize}
 .h[data-h=e]{left:100%;top:50%;cursor:ew-resize}.h[data-h=se]{left:100%;top:100%;cursor:nwse-resize}.h[data-h=s]{left:50%;top:100%;cursor:ns-resize}

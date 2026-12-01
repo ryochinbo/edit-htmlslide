@@ -71,8 +71,10 @@ const ICONS = {
   aBottom: '<path d="M2.5 17h15"/><rect x="4.5" y="4.5" width="4" height="10" rx=".5" fill="currentColor" fill-opacity=".2"/><rect x="11.5" y="8.5" width="4" height="6" rx=".5" fill="currentColor" fill-opacity=".2"/>',
   distH: '<path d="M2.5 2.5v15M17.5 2.5v15"/><rect x="5" y="6" width="3" height="8" rx=".5" fill="currentColor" fill-opacity=".2"/><rect x="12" y="4" width="3" height="12" rx=".5" fill="currentColor" fill-opacity=".2"/>',
   distV: '<path d="M2.5 2.5h15M2.5 17.5h15"/><rect x="6" y="5" width="8" height="3" rx=".5" fill="currentColor" fill-opacity=".2"/><rect x="4" y="12" width="12" height="3" rx=".5" fill="currentColor" fill-opacity=".2"/>',
-  attachH: '<rect x="2.5" y="7" width="7" height="9" rx=".5" fill="currentColor" fill-opacity=".2"/><rect x="9.5" y="7" width="8" height="9" rx=".5"/><path d="M17 3.5h-5.5M13.5 2 12 3.5 13.5 5"/>',
-  attachV: '<rect x="7" y="2.5" width="9" height="7" rx=".5" fill="currentColor" fill-opacity=".2"/><rect x="7" y="9.5" width="9" height="8" rx=".5"/><path d="M3.5 17v-5.5M2 13.5 3.5 12 5 13.5"/>',
+  attachR: '<rect x="2" y="6" width="8" height="11" rx=".5" fill="currentColor" fill-opacity=".35"/><rect x="10" y="6" width="8" height="7" rx=".5"/><path d="M17.5 3h-5M14 1.5 12.5 3 14 4.5"/>',
+  attachL: '<rect x="10" y="6" width="8" height="11" rx=".5" fill="currentColor" fill-opacity=".35"/><rect x="2" y="6" width="8" height="7" rx=".5"/><path d="M2.5 3h5M6 1.5 7.5 3 6 4.5"/>',
+  attachB: '<rect x="6" y="2" width="11" height="8" rx=".5" fill="currentColor" fill-opacity=".35"/><rect x="6" y="10" width="7" height="8" rx=".5"/><path d="M3 17.5v-5M1.5 14 3 12.5 4.5 14"/>',
+  attachT: '<rect x="6" y="10" width="11" height="8" rx=".5" fill="currentColor" fill-opacity=".35"/><rect x="6" y="2" width="7" height="8" rx=".5"/><path d="M3 2.5v5M1.5 6 3 7.5 4.5 6"/>',
   rotR: '<path d="M16 10.5a6 6 0 1 1-2.2-4.7"/><path d="M14.5 2v4h-4"/>',
   rotL: '<path d="M4 10.5a6 6 0 1 0 2.2-4.7"/><path d="M5.5 2v4h4"/>',
   flipH: '<path d="M10 2v16" stroke-dasharray="2 1.6"/><path d="M8 5 3 15h5z"/><path d="M12 5l5 10h-5z" fill="currentColor"/>',
@@ -598,8 +600,8 @@ function updateOverlay() {
     placeBox(selBox, { x, y, w: Math.max(...rs.map(r => r.x + r.w)) - x, h: Math.max(...rs.map(r => r.y + r.h)) - y });
     while (mb.children.length < rs.length) { const d = document.createElement('div'); d.className = 'mbox'; mb.append(d); }
     while (mb.children.length > rs.length) mb.lastChild.remove();
-    rs.forEach((r, i) => { placeBox(mb.children[i], r); mb.children[i].classList.toggle('primary', S.sels[i] === S.sel); });
-    $('#selLabel').textContent = `${S.sels.length}個を選択`;
+    rs.forEach((r, i) => { placeBox(mb.children[i], r); mb.children[i].classList.toggle('anchor', i === 0); });
+    $('#selLabel').textContent = `${S.sels.length}個を選択（太枠＝最初に選んだ図形）`;
     return;
   }
   mb.replaceChildren();
@@ -1024,7 +1026,8 @@ function fixIds(root) {
   });
 }
 
-function insertShape(kind) {
+// text を渡すと、その文字を入れたテキストボックスを作る（貼り付け用）
+function insertShape(kind, text) {
   if (!S.doc) return;
   exitEdit();
   if (kind === 'image') { S.imageMode = 'insert'; $('#imageInput').click(); return; }
@@ -1045,11 +1048,12 @@ function insertShape(kind) {
   if (p.height) el.style.height = p.height + 'px';
   Object.assign(el.style, p.style);
   el.innerHTML = p.html || '';
+  if (text != null) { el.textContent = text; el.style.whiteSpace = 'pre-wrap'; el.style.width = '600px'; el.style.left = Math.round((SW - 600) / 2) + 'px'; }
   pushHistory();
   curSlide().append(el);
   select(el);
   changed();
-  if (kind === 'text') enterEdit(el);
+  if (kind === 'text' && text == null) enterEdit(el);
 }
 
 async function onImageFile(file) {
@@ -1107,13 +1111,67 @@ function removeSel() {
   S.sels.forEach(el => el.remove());
   select(null); changed();
 }
-function copySel() {
+// コピー：要素はエディター内に保持し、OSのクリップボードには中の文字を入れる
+// （貼り付け時、OSのクリップボードの文字が同じなら「エディターでコピーした要素」と判断する）
+// cd: copy / cut イベントの clipboardData（ボタンから呼ぶときは省略）
+function copySel(cd) {
   if (!S.sels.length) return;
-  S.clipboard = ordered(S.sels).map(el => el.outerHTML);
+  const list = ordered(S.sels);
+  S.clipboard = list.map(el => el.outerHTML);
+  S.clipText = list.map(el => el.innerText.trim()).filter(Boolean).join('\n') || `［図形 ${list.length}個］`;
+  if (cd) cd.setData('text/plain', S.clipText);
+  else navigator.clipboard?.writeText(S.clipText).catch(() => { /* 書き込めなくてもエディター内では貼り付けられる */ });
   updateRibbon();
-  setStatus(`${S.sels.length}個の要素をコピーしました`);
+  setStatus(`${list.length}個の要素をコピーしました`);
 }
-function cutSel() { copySel(); removeSel(); }
+function cutSel(cd) { copySel(cd); removeSel(); }
+
+const isFormField = t => t?.nodeType === 1 && t.ownerDocument === document && t.matches('input,select,textarea');
+// OSのクリップボードの内容を貼り付ける（画像 → 画像として挿入、エディターでコピーした要素 → 要素、文字 → テキストボックス）
+function pasteData({ image, text }) {
+  if (!S.doc) return;
+  exitEdit();
+  if (S.clipboard && text && text === S.clipText) { paste(); return; }
+  if (image) { S.imageMode = 'insert'; onImageFile(image); setStatus('画像を貼り付けました', 'ok'); return; }
+  if (text && text.trim()) { insertShape('text', text); return; }
+  if (S.clipboard) paste();
+}
+function onPasteEvent(e) {
+  if (isFormField(e.target)) return;
+  const cd = e.clipboardData;
+  // 文字の編集中は書式なしテキストとして入れる
+  if (S.editing) { e.preventDefault(); S.doc.execCommand('insertText', false, cd.getData('text/plain')); return; }
+  if (!S.doc) return;
+  e.preventDefault();
+  const item = [...cd.items].find(i => i.kind === 'file' && i.type.startsWith('image/'));
+  pasteData({ image: item ? clipImageFile(item.getAsFile(), item.type) : null, text: cd.getData('text/plain') });
+}
+function onCopyEvent(e, cut) {
+  if (S.editing || isFormField(e.target) || !S.sels.length || $('#openDlg').open || $('#exportDlg').open) return;
+  e.preventDefault();
+  cut ? cutSel(e.clipboardData) : copySel(e.clipboardData);
+}
+// クリップボードの画像はファイル名がないことが多いので付ける
+function clipImageFile(blob, type) {
+  const ext = (type.split('/')[1] || 'png').replace('jpeg', 'jpg').replace(/\+.*/, '');
+  const d = new Date(), pad = v => String(v).padStart(2, '0');
+  return new File([blob], `clipboard_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.${ext}`, { type });
+}
+// リボンの「貼り付け」ボタン：ブラウザのクリップボード読み取りを使う（初回は許可を求められる）
+async function pasteFromButton() {
+  if (!S.doc) return;
+  try {
+    const items = await navigator.clipboard.read();
+    for (const it of items) {
+      const t = it.types.find(x => x.startsWith('image/'));
+      if (t) { pasteData({ image: clipImageFile(await it.getType(t), t) }); return; }
+    }
+    pasteData({ text: await navigator.clipboard.readText() });
+  } catch {
+    if (S.clipboard) paste();
+    else setStatus('クリップボードを読み取れませんでした。⌘V（Ctrl+V）で貼り付けてください', 'err');
+  }
+}
 function paste() {
   if (!S.clipboard || !S.doc) return;
   exitEdit();
@@ -1216,19 +1274,24 @@ function distribute(axis) {
   });
   changed(); updatePanel();
 }
-// 横に付ける／縦に付ける：一番左（上）の要素はそのままで、残りを隙間なく（指定の間隔で）並べる
-function attach(axis) {
+// ぴったり付ける：最初に選んだ要素（太枠）は動かさず、残りを選んだ順にその右／左／下／上へ隙間なく並べる。
+// 右・左に付けるときは上端を、下・上に付けるときは左端をそろえる
+function attach(dir) {
   if (S.sels.length < 2) return;
   exitEdit();
   const gap = Number($('#attachGap').value) || 0;
-  const items = sortedByAxis(axis);
-  const k = axis === 'h' ? 'x' : 'y', d = axis === 'h' ? 'w' : 'h';
+  const [anchor, ...rest] = S.sels;
   pushHistory();
-  let pos = items[0].c[k] + items[0].c[d] + gap;
-  items.slice(1).forEach(({ el, c }) => {
-    const delta = pos - c[k];
-    if (Math.round(delta)) moveBy(el, axis === 'h' ? delta : 0, axis === 'h' ? 0 : delta);
-    pos += c[d] + gap;
+  let prev = slideCoords(anchor);
+  rest.forEach(el => {
+    const c = slideCoords(el);
+    let x = prev.x, y = prev.y;
+    if (dir === 'r') x = prev.x + prev.w + gap;
+    if (dir === 'l') x = prev.x - gap - c.w;
+    if (dir === 'b') y = prev.y + prev.h + gap;
+    if (dir === 't') y = prev.y - gap - c.h;
+    if (Math.round(x - c.x) || Math.round(y - c.y)) moveBy(el, x - c.x, y - c.y);
+    prev = { x, y, w: c.w, h: c.h };
   });
   changed(); updatePanel();
 }
@@ -1615,11 +1678,11 @@ function updateRibbon() {
   const one = n === 1 ? S.sel : null;
   const need = {
     save: has, saveas: has, export: has, preview: has, undo: has && S.undo.length > 0, redo: has && S.redo.length > 0,
-    paste: has && !!S.clipboard, selectAll: has,
+    paste: has, selectAll: has,
     parent: !!S.sel && !S.editing && S.sel.parentElement !== curSlide(),
     editText: !!one && canEditText(one),
     resetStyle: !!one,
-    'dist-h': n >= 3, 'dist-v': n >= 3, 'attach-h': n >= 2, 'attach-v': n >= 2, group: n >= 2,
+    'dist-h': n >= 3, 'dist-v': n >= 3, 'attach-r': n >= 2, 'attach-l': n >= 2, 'attach-b': n >= 2, 'attach-t': n >= 2, group: n >= 2,
     ungroup: !!one && one.classList.contains('ed-group'),
     slideAdd: has, slideTitle: has, slideDup: has, slideDel: has && S.slides.length > 1,
     slideUp: has && S.cur > 0, slideDown: has && S.cur < S.slides.length - 1, 'color-slide': has,
@@ -1639,13 +1702,14 @@ function showTab(name) {
   $$('.tab-pane').forEach(p => { p.hidden = p.dataset.pane !== name; });
   writeLS('ed-tab', name);
 }
+// 再生は play.html（Lキーでレーザーポインター）の中でスライドを開く
 async function preview() {
   if (S.dirty && confirm('未保存の変更があります。保存してから再生しますか？')) await save();
-  if (S.file) open(fsUrl(S.file) + '?t=' + Date.now(), '_blank');
+  if (S.file) open('/editor/play.html?file=' + encodeURIComponent(S.file), '_blank');
 }
 const CMD = {
   open: () => openFileDialog('open'), save, saveas: () => openFileDialog('save'), export: openExport, preview,
-  undo, redo, paste, cut: cutSel, copy: copySel, dup: duplicate, del: removeSel, selectAll,
+  undo, redo, paste: pasteFromButton, cut: cutSel, copy: () => copySel(), dup: duplicate, del: removeSel, selectAll,
   sizeUp: () => stepFont(2), sizeDown: () => stepFont(-2),
   bold: toggleBold, italic: toggleItalic, underline: toggleUnderline,
   'color-text': () => pickColor('text', PAL.last.text), 'color-fill': () => pickColor('fill', PAL.last.fill),
@@ -1654,7 +1718,7 @@ const CMD = {
   'align-left': () => align('left'), 'align-center': () => align('center'), 'align-right': () => align('right'),
   'align-top': () => align('top'), 'align-middle': () => align('middle'), 'align-bottom': () => align('bottom'),
   'dist-h': () => distribute('h'), 'dist-v': () => distribute('v'),
-  'attach-h': () => attach('h'), 'attach-v': () => attach('v'),
+  'attach-r': () => attach('r'), 'attach-l': () => attach('l'), 'attach-b': () => attach('b'), 'attach-t': () => attach('t'),
   'rot-r': () => rotateBy(90), 'rot-l': () => rotateBy(-90), 'flip-h': () => flip('h'), 'flip-v': () => flip('v'),
   group, ungroup,
   parent: selectParent, editText: () => S.sel && enterEdit(S.sel), resetStyle: resetStyle,
@@ -1685,9 +1749,8 @@ function onKey(e) {
   if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && k === 'y') { e.preventDefault(); redo(); return; }
   if (mod && k === 'd') { e.preventDefault(); duplicate(); return; }
-  if (mod && k === 'c') { copySel(); return; }
-  if (mod && k === 'x') { e.preventDefault(); cutSel(); return; }
-  if (mod && k === 'v') { e.preventDefault(); paste(); return; }
+  // コピー・切り取り・貼り付けは copy / cut / paste イベントで処理する（OSのクリップボードの画像も扱うため）
+  if (mod && (k === 'c' || k === 'x' || k === 'v')) return;
   if (mod && k === 'a') { e.preventDefault(); selectAll(); return; }
   if (mod && k === 'g') { e.preventDefault(); e.shiftKey ? ungroup() : group(); return; }
   if (mod && k === 'b') { e.preventDefault(); toggleBold(); return; }
@@ -1721,12 +1784,9 @@ function bindFrame() {
       if (!r.collapsed && S.editing.contains(r.commonAncestorContainer)) S.savedRange = r.cloneRange();
     }
   });
-  // 貼り付けは書式なしテキストのみ
-  d.addEventListener('paste', e => {
-    if (!S.editing) return;
-    e.preventDefault();
-    d.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
-  });
+  d.addEventListener('paste', onPasteEvent);
+  d.addEventListener('copy', e => onCopyEvent(e, false));
+  d.addEventListener('cut', e => onCopyEvent(e, true));
 }
 
 function bindUI() {
@@ -1776,6 +1836,9 @@ function bindUI() {
   selBox.querySelectorAll('.h').forEach(h => h.addEventListener('pointerdown', e => startResize(e, h.dataset.h)));
 
   addEventListener('keydown', onKey);
+  document.addEventListener('paste', onPasteEvent);
+  document.addEventListener('copy', e => onCopyEvent(e, false));
+  document.addEventListener('cut', e => onCopyEvent(e, true));
   addEventListener('resize', fitStage);
   new ResizeObserver(fitStage).observe($('#stageWrap'));
   addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });

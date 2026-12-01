@@ -8,55 +8,38 @@
 </head>
 <body>
 
-<header id="toolbar">
-  <div class="group">
-    <button id="btnOpen" title="ファイルを開く (Ctrl+O)">📂 開く</button>
+<header id="ribbon">
+  <div id="qat">
+    <div class="qgroup">
+      <button data-cmd="open" data-icon="open" title="ファイルを開く (Ctrl+O)"></button><button data-cmd="save" data-icon="save" title="上書き保存 (Ctrl+S)" class="qsave"></button><button data-cmd="saveas" data-icon="saveAs" title="名前を付けて保存 (Ctrl+Shift+S)"></button><button data-cmd="export" data-icon="export" title="HTML / PDF / 画像で書き出し (Ctrl+E)"></button><button data-cmd="preview" data-icon="play" title="スライドショーを再生（保存済みの内容・Lキーでレーザーポインター）"></button>
+      <span class="qsep"></span>
+      <button data-cmd="undo" data-icon="undo" title="元に戻す (Ctrl+Z)"></button><button data-cmd="redo" data-icon="redo" title="やり直し (Ctrl+Y)"></button>
+    </div>
+    <nav id="tabs">
+      <button data-tab="home" class="on">ホーム</button>
+      <button data-tab="arrange">配置</button>
+      <button data-tab="slide">スライド</button>
+    </nav>
     <span id="fileName" class="filename">（ファイル未選択）</span>
-    <button id="btnSave" class="primary" title="HTMLを上書き保存 (Ctrl+S)">上書き保存</button>
-    <button id="btnSaveAs" title="名前を付けて保存 (Ctrl+Shift+S)">名前を付けて保存</button>
-    <button id="btnExport" title="HTML / PDF / 画像で書き出し (Ctrl+E)">エクスポート</button>
-    <button id="btnPreview" title="保存済みのスライドショーを新しいタブで開く">▶ 再生</button>
+    <div class="spacer"></div>
+    <div id="status"></div>
   </div>
-  <div class="sep"></div>
-  <div class="group">
-    <button id="btnUndo" title="元に戻す (Ctrl+Z)">↶</button>
-    <button id="btnRedo" title="やり直し (Ctrl+Y)">↷</button>
+  <div id="tabBody">
+    <div class="tab-pane" data-pane="home"><div class="rgroup"><div class="rrow"><button data-cmd="paste" data-icon="paste" title="貼り付け (Ctrl+V)：コピーした図形・画像・文字"></button><button data-cmd="cut" data-icon="cut" title="切り取り (Ctrl+X)"></button><button data-cmd="copy" data-icon="copy" title="コピー (Ctrl+C)"></button></div><div class="rrow"><button data-cmd="dup" data-icon="dup" title="複製 (Ctrl+D)"></button><button data-cmd="del" data-icon="trash" title="削除 (Delete)"></button><button data-cmd="selectAll" data-icon="selectAll" title="すべて選択 (Ctrl+A)"></button></div><div class="rcap">クリップボード</div></div><div class="rgroup"><div class="rrow"><button data-cmd="slideAdd" data-icon="slideAdd" title="新しいスライド（空白）"></button></div><div class="rrow"><button data-cmd="slideTitle" data-icon="slideTitle" title="新しいスライド（タイトル付き）"></button></div><div class="rcap">スライド</div></div><div class="rgroup"><div class="rrow"><button data-insert="text" data-icon="insText" title="テキストボックス"></button><button data-insert="rect" data-icon="rect" title="四角形"></button><button data-insert="round" data-icon="round" title="角丸四角形"></button><button data-insert="ellipse" data-icon="ellipse" title="楕円"></button></div><div class="rrow"><button data-insert="triangle" data-icon="tri" title="三角形"></button><button data-insert="line" data-icon="line" title="直線"></button><button data-insert="arrow" data-icon="arrow" title="矢印"></button><button data-insert="image" data-icon="image" title="画像（ファイルから）"></button></div><div class="rcap">挿入</div></div><div class="rgroup"><div class="rrow"><select id="rFont" class="rsel" title="フォント"><option value="">フォント</option>
+            <option value='"Noto Sans JP","Hiragino Sans","Yu Gothic",Arial,sans-serif'>ゴシック</option>
+            <option value='"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif'>明朝</option>
+            <option value="Arial,sans-serif">Arial</option>
+            <option value='Georgia,serif'>Georgia</option></select><input type="number" id="rFontSize" class="rnum" min="4" step="1" title="フォントサイズ"><button data-cmd="sizeUp" data-icon="sizeUp" title="フォントを大きく"></button><button data-cmd="sizeDown" data-icon="sizeDown" title="フォントを小さく"></button></div><div class="rrow"><button data-cmd="bold" data-state="bold" class="glyph" title="太字 (Ctrl+B)"><b>B</b></button><button data-cmd="italic" data-state="italic" class="glyph" title="斜体 (Ctrl+I)"><i>I</i></button><button data-cmd="underline" data-state="underline" class="glyph" title="下線 (Ctrl+U)"><u>U</u></button><div class="split" data-color="text"><button class="sp-main" data-cmd="color-text" data-icon="textColor" title="文字色"><span class="bar"></span></button><button class="sp-drop" data-pal="text" title="文字色：パレットを開く">▾</button></div></div><div class="rcap">フォント</div></div><div class="rgroup"><div class="rrow"><button data-align="left" data-icon="tLeft" title="左揃え（文字）"></button><button data-align="center" data-icon="tCenter" title="中央揃え（文字）"></button><button data-align="right" data-icon="tRight" title="右揃え（文字）"></button><button data-align="justify" data-icon="tJustify" title="両端揃え（文字）"></button></div><div class="rrow"><span class="ricon" data-icon="lineHeight" title="行間"></span><select id="rLineHeight" class="rsel sm" title="行間"><option value="">行間</option><option>1.0</option><option>1.2</option><option>1.4</option><option>1.6</option><option>1.8</option><option>2.0</option><option>2.5</option></select></div><div class="rcap">段落</div></div><div class="rgroup"><div class="rrow"><div class="split" data-color="fill"><button class="sp-main" data-cmd="color-fill" data-icon="fill" title="塗りつぶし"><span class="bar"></span></button><button class="sp-drop" data-pal="fill" title="塗りつぶし：パレットを開く">▾</button></div><div class="split" data-color="line"><button class="sp-main" data-cmd="color-line" data-icon="lineColor" title="枠線・線の色"><span class="bar"></span></button><button class="sp-drop" data-pal="line" title="枠線・線の色：パレットを開く">▾</button></div></div><div class="rrow"><span class="ricon" data-icon="lineWidth" title="枠線・線の太さ"></span><select id="rBorderWidth" class="rsel sm" title="枠線・線の太さ"><option value="">太さ</option><option value="0">なし</option><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option></select></div><div class="rcap">図形の書式</div></div><div class="rgroup"><div class="rrow"><button data-cmd="z-front" data-icon="zFront" title="最前面へ移動"></button><button data-cmd="z-forward" data-icon="zForward" title="前面へ移動（一段上）"></button><button data-cmd="z-backward" data-icon="zBackward" title="背面へ移動（一段下）"></button><button data-cmd="z-back" data-icon="zBack" title="最背面へ移動"></button><span class="rsep"></span><button data-cmd="attach-r" data-icon="attachR" title="右にぴったり付ける（最初に選んだ図形＝太枠の右に、上端をそろえて並べる）"></button><button data-cmd="attach-l" data-icon="attachL" title="左にぴったり付ける（最初に選んだ図形＝太枠の左に、上端をそろえて並べる）"></button><button data-cmd="attach-b" data-icon="attachB" title="下にぴったり付ける（最初に選んだ図形＝太枠の下に、左端をそろえて並べる）"></button><button data-cmd="attach-t" data-icon="attachT" title="上にぴったり付ける（最初に選んだ図形＝太枠の上に、左端をそろえて並べる）"></button></div><div class="rrow"><button data-cmd="align-left" data-icon="aLeft" title="左揃え（1つだけなら外枠・スライドが基準）"></button><button data-cmd="align-center" data-icon="aCenter" title="左右中央揃え"></button><button data-cmd="align-right" data-icon="aRight" title="右揃え"></button><button data-cmd="align-top" data-icon="aTop" title="上揃え"></button><button data-cmd="align-middle" data-icon="aMiddle" title="上下中央揃え"></button><button data-cmd="align-bottom" data-icon="aBottom" title="下揃え"></button></div><div class="rcap">配置</div></div><div class="rgroup"><div class="rrow"><button data-cmd="parent" data-icon="parent" title="外側の要素を選択 (Esc)"></button><button data-cmd="editText" data-icon="editText" title="文字を編集 (Enter)"></button></div><div class="rrow"><button data-cmd="resetStyle" data-icon="eraser" title="書式をリセット"></button></div><div class="rcap">選択</div></div></div>
+    <div class="tab-pane" data-pane="arrange" hidden><div class="rgroup"><div class="rrow"><button data-cmd="z-front" data-icon="zFront" title="最前面へ移動"></button><button data-cmd="z-forward" data-icon="zForward" title="前面へ移動（一段上）"></button></div><div class="rrow"><button data-cmd="z-backward" data-icon="zBackward" title="背面へ移動（一段下）"></button><button data-cmd="z-back" data-icon="zBack" title="最背面へ移動"></button></div><div class="rcap">重ね順</div></div><div class="rgroup"><div class="rrow"><button data-cmd="align-left" data-icon="aLeft" title="左揃え（1つだけなら外枠・スライドが基準）"></button><button data-cmd="align-center" data-icon="aCenter" title="左右中央揃え"></button><button data-cmd="align-right" data-icon="aRight" title="右揃え"></button></div><div class="rrow"><button data-cmd="align-top" data-icon="aTop" title="上揃え"></button><button data-cmd="align-middle" data-icon="aMiddle" title="上下中央揃え"></button><button data-cmd="align-bottom" data-icon="aBottom" title="下揃え"></button></div><div class="rcap">揃え</div></div><div class="rgroup"><div class="rrow"><button data-cmd="dist-h" data-icon="distH" title="左右に整列（3つ以上・間隔を均等に）"></button></div><div class="rrow"><button data-cmd="dist-v" data-icon="distV" title="上下に整列（3つ以上・間隔を均等に）"></button></div><div class="rcap">整列</div></div><div class="rgroup"><div class="rrow"><button data-cmd="attach-r" data-icon="attachR" title="右にぴったり付ける（最初に選んだ図形＝太枠の右に、上端をそろえて並べる）"></button><button data-cmd="attach-l" data-icon="attachL" title="左にぴったり付ける（最初に選んだ図形＝太枠の左に、上端をそろえて並べる）"></button><button data-cmd="attach-b" data-icon="attachB" title="下にぴったり付ける（最初に選んだ図形＝太枠の下に、左端をそろえて並べる）"></button><button data-cmd="attach-t" data-icon="attachT" title="上にぴったり付ける（最初に選んだ図形＝太枠の上に、左端をそろえて並べる）"></button></div><div class="rrow"><label class="rlbl" title="ぴったり付けるときの間隔（px）。0で隙間なし">間隔<input type="number" id="attachGap" class="rnum xs" value="0" step="1"></label></div><div class="rcap">ぴったり付ける</div></div><div class="rgroup"><div class="rrow"><button data-cmd="rot-r" data-icon="rotR" title="右へ90°回転"></button><button data-cmd="rot-l" data-icon="rotL" title="左へ90°回転"></button></div><div class="rrow"><button data-cmd="flip-v" data-icon="flipV" title="上下反転"></button><button data-cmd="flip-h" data-icon="flipH" title="左右反転"></button></div><div class="rcap">回転・反転</div></div><div class="rgroup"><div class="rrow"><button data-cmd="group" data-icon="group" title="グループ化 (Ctrl+G)"></button></div><div class="rrow"><button data-cmd="ungroup" data-icon="ungroup" title="グループ解除 (Ctrl+Shift+G)"></button></div><div class="rcap">グループ</div></div></div>
+    <div class="tab-pane" data-pane="slide" hidden><div class="rgroup"><div class="rrow"><button data-cmd="slideAdd" data-icon="slideAdd" title="新しいスライド（空白）"></button><button data-cmd="slideTitle" data-icon="slideTitle" title="新しいスライド（タイトル付き）"></button><button data-cmd="slideDup" data-icon="slideDup" title="スライドを複製"></button></div><div class="rrow"><button data-cmd="slideDel" data-icon="slideDel" title="スライドを削除"></button><button data-cmd="slideUp" data-icon="up" title="スライドを上へ移動"></button><button data-cmd="slideDown" data-icon="down" title="スライドを下へ移動"></button></div><div class="rcap">スライド</div></div><div class="rgroup"><div class="rrow"><div class="split" data-color="slide"><button class="sp-main" data-cmd="color-slide" data-icon="slideBg" title="スライドの背景色"><span class="bar"></span></button><button class="sp-drop" data-pal="slide" title="スライドの背景色：パレットを開く">▾</button></div></div><div class="rcap">背景</div></div></div>
   </div>
-  <div class="sep"></div>
-  <div class="group" id="insertGroup">
-    <span class="glabel">挿入</span>
-    <button data-insert="text" title="テキストボックス">Ａ テキスト</button>
-    <button data-insert="rect" title="四角形"><span class="ico ico-rect"></span></button>
-    <button data-insert="round" title="角丸四角形"><span class="ico ico-round"></span></button>
-    <button data-insert="ellipse" title="楕円"><span class="ico ico-ellipse"></span></button>
-    <button data-insert="triangle" title="三角形"><span class="ico ico-tri"></span></button>
-    <button data-insert="line" title="直線"><span class="ico ico-line"></span></button>
-    <button data-insert="arrow" title="矢印">➝</button>
-    <button data-insert="image" title="画像">🖼 画像</button>
-    <input type="file" id="imageInput" accept="image/*" hidden>
-  </div>
-  <div class="sep"></div>
-  <div class="group">
-    <button id="btnDup" title="複製 (Ctrl+D)">複製</button>
-    <button id="btnDelete" title="削除 (Delete)">削除</button>
-    <button id="btnFront" title="最前面へ">最前面</button>
-    <button id="btnBack" title="最背面へ">最背面</button>
-  </div>
-  <div class="spacer"></div>
-  <div id="status"></div>
+  <input type="file" id="imageInput" accept="image/*" hidden>
 </header>
 
 <main>
   <aside id="slidesPanel">
     <div id="thumbs"></div>
-    <div class="slide-actions">
-      <button id="btnAddSlide" title="空白スライドを追加">＋ 空白</button>
-      <button id="btnAddTitleSlide" title="タイトル付きスライドを追加">＋ タイトル</button>
-      <button id="btnDupSlide" title="スライドを複製">複製</button>
-      <button id="btnDelSlide" title="スライドを削除">削除</button>
-      <button id="btnSlideUp" title="上へ移動">↑</button>
-      <button id="btnSlideDown" title="下へ移動">↓</button>
-    </div>
+    <div class="slide-actions"><button data-cmd="slideAdd" data-icon="slideAdd" title="空白スライドを追加"></button><button data-cmd="slideTitle" data-icon="slideTitle" title="タイトル付きスライドを追加"></button><button data-cmd="slideDup" data-icon="slideDup" title="スライドを複製"></button><button data-cmd="slideDel" data-icon="slideDel" title="スライドを削除"></button><button data-cmd="slideUp" data-icon="up" title="上へ移動"></button><button data-cmd="slideDown" data-icon="down" title="下へ移動"></button></div>
   </aside>
 
   <section id="stageWrap">
@@ -70,10 +53,12 @@
         <div class="h" data-h="sw"></div><div class="h" data-h="w"></div>
         <div id="selLabel"></div>
       </div>
+      <div id="multiBoxes"></div>
+      <div id="marquee" hidden></div>
       <div id="guideV" class="guide v" hidden></div>
       <div id="guideH" class="guide h" hidden></div>
     </div>
-    <div id="hint">クリック：選択　/　もう一度クリック：内側の要素を選択　/　Esc：外側を選択　/　ダブルクリック：文字を編集　/　ドラッグ：移動（Shiftで軸固定、Altでスナップ無効）</div>
+    <div id="hint">クリック：選択　/　Shift・Ctrl＋クリック：複数選択　/　空白からドラッグ：範囲選択　/　もう一度クリック：内側の要素を選択　/　Esc：外側を選択　/　ダブルクリック：文字を編集　/　ドラッグ：移動（Shiftで軸固定、Altでスナップ無効）</div>
   </section>
 
   <aside id="props">
@@ -218,7 +203,10 @@
   </form>
 </dialog>
 
+<div id="palPop" hidden></div>
+<input type="file" id="palImport" accept=".json,application/json" hidden>
 <div id="dragShield" hidden></div>
+<script src="palette.js"></script>
 <script src="editor.js"></script>
 </body>
 </html>

@@ -18,14 +18,60 @@ select,input[type=number],input[type=text]{height:28px;padding:0 6px;border:1px 
 input[type=number]{width:72px}
 input[type=color]{width:38px;height:28px;padding:1px;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer}
 
-/* ツールバー */
-#toolbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
-#toolbar .group{display:flex;align-items:center;gap:4px}
-#toolbar .sep{width:1px;height:24px;background:var(--line)}
-#toolbar .spacer{flex:1}
-#toolbar .glabel{color:var(--muted);margin-right:2px}
-.filename{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;padding:0 4px}
-
+/* リボン */
+#ribbon{background:var(--panel);border-bottom:1px solid var(--line);user-select:none}
+#qat{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-bottom:1px solid #ececf0}
+.qgroup{display:flex;align-items:center;gap:2px}
+.qsep{width:1px;height:20px;background:var(--line);margin:0 4px}
+#qat .spacer{flex:1}
+#tabs{display:flex;align-items:flex-end;align-self:stretch;gap:2px;margin-left:6px}
+#tabs button{height:30px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:0 14px;color:var(--muted);font-weight:700}
+#tabs button:hover{background:#f3f4f8;color:var(--ink)}
+#tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.filename{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;padding:0 4px;color:var(--muted)}
+#tabBody{padding:6px 8px 2px;overflow-x:auto}
+.tab-pane{display:flex;align-items:stretch;gap:0;min-height:76px}
+.rgroup{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:0 10px;border-right:1px solid #e6e6ea}
+.rgroup:last-child{border-right:0}
+.rrow{display:flex;align-items:center;gap:2px;min-height:28px}
+.rcap{margin-top:auto;align-self:center;font-size:10.5px;color:var(--muted);line-height:1.3;padding-bottom:2px;white-space:nowrap}
+#ribbon button[data-icon],#ribbon button.glyph,.slide-actions button{width:30px;height:28px;padding:0;border:1px solid transparent;border-radius:5px;background:none;display:inline-flex;align-items:center;justify-content:center;position:relative;color:#334155}
+#ribbon button[data-icon]:hover:not(:disabled),#ribbon button.glyph:hover:not(:disabled),.slide-actions button:hover:not(:disabled){background:#eef2f8;border-color:#d6dce6}
+#ribbon button.on{background:var(--accent-weak);border-color:var(--accent)}
+#ribbon button.qsave{color:var(--accent)}
+#ribbon button.glyph{font-size:15px;font-family:Georgia,"Times New Roman",serif}
+#ribbon svg,.slide-actions svg,.ricon svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ricon{display:inline-flex;align-items:center;color:var(--muted);margin:0 2px 0 4px}
+.rsel{height:26px;padding:0 4px;font-size:12px;width:118px}
+.rsel.sm{width:70px}
+.rnum{height:26px;width:54px!important;font-size:12px}
+.rnum.xs{width:46px!important;margin-left:4px}
+.rlbl{display:flex;align-items:center;font-size:12px;color:var(--muted)}
+.rsep{width:1px;height:20px;background:#e2e2e8;margin:0 4px}
+/* 色ボタン（左：前回の色を適用／右▾：パレット） */
+.split{display:inline-flex;align-items:stretch;border:1px solid transparent;border-radius:5px}
+.split:hover{border-color:#d6dce6}
+.split .sp-main{border-radius:5px 0 0 5px!important;border:0!important}
+.split .sp-main svg{margin-top:-5px}
+.split .bar{position:absolute;left:6px;right:6px;bottom:3px;height:4px;border-radius:1px;background:#000;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.split .sp-drop{width:16px;height:28px;padding:0;border:0;border-radius:0 5px 5px 0;background:none;font-size:0;color:#64748b;display:inline-flex;align-items:center;justify-content:center}
+.split .sp-drop::after{content:"";border:4px solid transparent;border-top:5px solid currentColor;margin-top:5px}
+.split .sp-drop:hover:not(:disabled){background:#eef2f8}
+/* カラーパレット */
+#palPop{position:fixed;z-index:40;width:292px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.pal-sec{display:flex;align-items:center;justify-content:space-between;margin:8px 0 4px;font-size:11px;font-weight:700;color:var(--muted)}
+.pal-sec:first-child{margin-top:0}
+.pal-row{display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-height:24px}
+.pal-lbl{width:62px;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw{width:22px;height:22px;padding:0;border:1px solid rgba(0,0,0,.14);border-radius:4px;cursor:pointer}
+.sw:hover{outline:2px solid var(--accent);outline-offset:1px}
+.pal-empty{font-size:11px;color:#a1a1aa}
+.pal-none{width:100%;height:26px;margin-top:6px;font-size:12px}
+.pal-btn{height:22px;padding:0 6px;font-size:11px}
+.pal-foot{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;padding-top:8px;border-top:1px solid #eee}
+.pal-foot button,.pal-more{height:26px;padding:0 8px;font-size:12px}
+.pal-more{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;cursor:pointer;background:#fff}
+.pal-more input{width:22px;height:18px;padding:0;border:0}
 /* ファイルを開くダイアログ */
 #openDlg{width:min(860px,94vw)}
 .open-wrap{padding:16px 18px;display:flex;flex-direction:column;height:min(560px,86vh)}
@@ -55,12 +101,8 @@ input[type=color]{width:38px;height:28px;padding:1px;border:1px solid var(--line
 .save-row input{flex:1;min-width:0}
 .open-wrap menu{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:0}
 .open-wrap menu .spacer{flex:1}
-#status{color:var(--muted);max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#status{color:var(--muted);max-width:360px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #status.ok{color:#15803d}#status.err{color:var(--danger)}#status.dirty{color:#b45309}
-.ico{display:inline-block;width:16px;height:12px;border:2px solid currentColor;vertical-align:-2px}
-.ico-round{border-radius:4px}.ico-ellipse{border-radius:50%}
-.ico-tri{width:0;height:0;border:none;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid currentColor}
-.ico-line{width:18px;height:0;border-width:2px 0 0;transform:rotate(-30deg)}
 
 main{flex:1;display:flex;min-height:0}
 
@@ -73,8 +115,7 @@ main{flex:1;display:flex;min-height:0}
 .thumb iframe{width:192px;height:108px;border:0;pointer-events:none;display:block}
 .thumb.active .frame{border-color:var(--accent);outline-color:var(--accent)}
 .thumb:hover .frame{outline-color:#9aa4b2}
-.slide-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:8px;border-top:1px solid var(--line)}
-.slide-actions button{padding:0 4px}
+.slide-actions{display:flex;justify-content:center;gap:2px;padding:6px;border-top:1px solid var(--line)}
 
 /* 編集領域 */
 #stageWrap{position:relative;flex:1;min-width:0;background:#e4e4e7}
@@ -87,6 +128,11 @@ main{flex:1;display:flex;min-height:0}
 #selBox .h{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;background:#fff;border:1.5px solid var(--accent);border-radius:2px;pointer-events:auto}
 #selBox.editing .h{display:none}
 #selBox.editing{outline-style:dashed}
+#selBox.multi{outline:1px dashed var(--accent)}
+#selBox.multi .h{display:none}
+.mbox{position:fixed;outline:2px solid var(--accent);pointer-events:none}
+.mbox.anchor{outline-width:4px;outline-color:#1e40af}
+#marquee{position:fixed;border:1px solid var(--accent);background:rgba(37,99,235,.08);pointer-events:none}
 .h[data-h=nw]{left:0;top:0;cursor:nwse-resize}.h[data-h=n]{left:50%;top:0;cursor:ns-resize}.h[data-h=ne]{left:100%;top:0;cursor:nesw-resize}
 .h[data-h=e]{left:100%;top:50%;cursor:ew-resize}.h[data-h=se]{left:100%;top:100%;cursor:nwse-resize}.h[data-h=s]{left:50%;top:100%;cursor:ns-resize}
 .h[data-h=sw]{left:0;top:100%;cursor:nesw-resize}.h[data-h=w]{left:0;top:50%;cursor:ew-resize}
@@ -120,7 +166,7 @@ legend{padding:0 4px;color:var(--muted);font-weight:700}
   .thumb .num{display:none}
   .thumb .frame{width:128px;height:72px}
   .thumb iframe{width:192px;height:108px;transform:scale(.6667);transform-origin:0 0}
-  .slide-actions{grid-template-columns:1fr 1fr}
+  .slide-actions{flex-wrap:wrap}
   #props{width:240px}
 }
 

@@ -5,12 +5,9 @@ description: 社内の HTML スライドエディター（edit-htmlslide）で�
 
 # HTML スライド資料（edit-htmlslide 対応）
 
-エディター本体：`/Users/ryoichi/repository/edit-htmlslide`（`server.js`・`editor/editor.js`・`editor/play.js`）
-置き場所：`/Users/ryoichi/repository/edit-htmlslide/slides/<資料名>.html`（画像は `slides/assets/` 以下に相対パス）
-見本：`slides/見積AI構成図.html`（構成図）、`slides/営業台帳ローカル版_構成説明.html`（28 枚の説明資料・用語集つき）
-
 ## 手順
 
+0. **保存場所を聞く**：作り始める前に、HTML をどこに保存したいかをユーザーに聞く（依頼で場所が指定されていれば聞かなくてよい）。画像を使うときは、保存する HTML と同じフォルダの `assets/` に置き、相対パスで読み込む
 1. **中身を集める**：依頼の前提・元資料（docs など）を読み、ページ構成を決める。説明資料なら次の順が基本
    表紙 → 目次 → **なぜやるのか（前提）** → 方針 → 全体図 → 詳細 → 使い方・進め方 → 決めること → 詳しいページ → **用語集** → まとめ
    - 初心者向けなら用語集（1 ページ 12 語前後・2 列のカード）を付ける

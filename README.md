@@ -70,13 +70,7 @@ New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
 Copy-Item -Recurse -Force skills\html-slide-deck "$HOME\.claude\skills\"
 ```
 
-コピーしたら、`~/.claude/skills/html-slide-deck/SKILL.md` の冒頭にあるエディターの場所（`/Users/ryoichi/repository/edit-htmlslide`）を、**自分がこのリポジトリを置いた場所**に書き換えてください。作ったスライドはそのフォルダの `slides/` に保存されます。
-
-Mac なら、リポジトリのフォルダで次を実行すると一度に書き換えられます。
-
-```sh
-sed -i '' "s#/Users/ryoichi/repository/edit-htmlslide#$(pwd)#g" ~/.claude/skills/html-slide-deck/SKILL.md
-```
+スライドを作るときは、保存先のフォルダを Claude が最初に聞いてきます。
 
 Claude Code を起動し直すとスキルが読み込まれます。「〇〇の説明資料を HTML スライドで作って」のように頼むと、このスキルが使われます。
 

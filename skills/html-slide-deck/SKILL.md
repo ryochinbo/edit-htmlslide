@@ -13,7 +13,10 @@ description: 社内の HTML スライドエディター（edit-htmlslide）で�
    - 初心者向けなら用語集（1 ページ 12 語前後・2 列のカード）を付ける
    - 元資料にない例・推測で補った内容は、完了報告で「確認してほしい点」として伝える
 2. **`template.html` をコピーして書く**（このスキルのフォルダにある）。`<style>` と末尾の `<script>` はそのまま使い、`<section class="slide">` を足していく
-3. **確かめる**：`python3 ~/.claude/skills/html-slide-deck/check.py <HTMLのパス>`
+3. **確かめる**：このスキルのフォルダにある `check.py` を実行する
+   - Mac / Linux：`python3 ~/.claude/skills/html-slide-deck/check.py <HTMLのパス>`
+   - Windows：`py ~/.claude/skills/html-slide-deck/check.py <HTMLのパス>`（PowerShell なら `py "$HOME\.claude\skills\html-slide-deck\check.py" <HTMLのパス>`）。`py` がなければ `python` で実行する。`python3` は Windows では Microsoft Store の案内が開くだけのことがあるので使わない
+   - Chrome / Edge が見つからないと言われたら、環境変数 `CHROME_PATH` に chrome.exe / msedge.exe の場所を入れて再実行
    - 静的チェック（絵文字・フォント・構造）、全ページのスクリーンショット、はみ出しの検出、**エディターと同じ条件での PDF 書き出し** を行う
    - スクリーンショット（出力先は表示される）を見て、重なり・余白の偏り・はみ出しを直す。直したら再実行
 4. 完了報告：ファイルのパス、ページ構成、操作方法（← → / Space / Home / End、URL の `#5` で 5 枚目から）、確認してほしい点

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """edit-htmlslide 用 HTML スライドの点検。
 
-使い方: python3 check.py <スライド.html> [--out 出力フォルダ] [--pages 3,5-7] [--no-shots]
+使い方: python3 check.py（Windows は py check.py） <スライド.html> [--out 出力フォルダ] [--pages 3,5-7] [--no-shots]
 
 1. 静的チェック : カラー絵文字・等幅フォントの指定・構造・予約クラス
 2. はみ出し検出 : 全ページを表示して、枠からはみ出した要素を探す
 3. スクリーンショット : 1 ページずつ PNG（<out>/s01.png …）。目で見て確かめる
 4. PDF 書き出し : エディター（server.js）と同じ Chrome の設定で印刷し、ページ数とサイズを確認
 
-外部ライブラリは不要（Chrome / Edge を使う）。
+外部ライブラリは不要（Chrome / Edge を使う）。Mac・Windows・Linux で動く。
 """
 from __future__ import annotations
 
@@ -20,16 +20,20 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import urllib.parse
 from pathlib import Path
 
+_PF = os.environ.get("ProgramFiles", r"C:\Program Files")
+_PF86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+_LOCAL = os.environ.get("LOCALAPPDATA", "")
 CHROME_CANDIDATES = [
     os.environ.get("CHROME_PATH", ""),
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
-    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    os.path.join(_PF, r"Google\Chrome\Application\chrome.exe"),
+    os.path.join(_PF86, r"Google\Chrome\Application\chrome.exe"),
+    os.path.join(_LOCAL, r"Google\Chrome\Application\chrome.exe") if _LOCAL else "",
+    os.path.join(_PF86, r"Microsoft\Edge\Application\msedge.exe"),
+    os.path.join(_PF, r"Microsoft\Edge\Application\msedge.exe"),
     "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",
 ]
 # PDF で画像として埋め込まれるカラー絵文字（☐ ➜ ★ ◆ などの普通の記号は対象外）
@@ -39,7 +43,13 @@ EXPORT_CSS = '<style id="ed-export">.nav,.hint{display:none!important}*{-webkit-
 
 
 def find_chrome() -> str | None:
-    return next((p for p in CHROME_CANDIDATES if p and Path(p).exists()), None)
+    found = next((p for p in CHROME_CANDIDATES if p and Path(p).exists()), None)
+    if found:
+        return found
+    for name in ("google-chrome", "chromium", "chrome", "msedge"):
+        if shutil.which(name):
+            return shutil.which(name)
+    return None
 
 
 def run_chrome(chrome: str, args: list[str], timeout: int = 180) -> subprocess.CompletedProcess:
@@ -47,13 +57,15 @@ def run_chrome(chrome: str, args: list[str], timeout: int = 180) -> subprocess.C
     base = ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
             "--no-default-browser-check", "--disable-extensions", f"--user-data-dir={profile}"]
     try:
-        return subprocess.run([chrome, *base, *args], capture_output=True, text=True, timeout=timeout)
+        return subprocess.run([chrome, *base, *args], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=timeout)
     finally:
         shutil.rmtree(profile, ignore_errors=True)
 
 
 def file_url(p: Path) -> str:
-    return "file://" + urllib.parse.quote(str(p.resolve()))
+    # Windows の C:\... も正しい file:///C:/... になる
+    return p.resolve().as_uri()
 
 
 def static_checks(src: str) -> list[str]:
@@ -145,6 +157,12 @@ def parse_pages(spec: str | None, n: int) -> list[int]:
 
 
 def main() -> int:
+    # Windows のコンソール（cp932）でも絵文字などで落ちないようにする
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser()
     ap.add_argument("html")
     ap.add_argument("--out", help="スクリーンショットの出力先（既定：一時フォルダ）")
@@ -176,7 +194,7 @@ def main() -> int:
         for p in pages:
             run_chrome(chrome, ["--window-size=1280,720", "--virtual-time-budget=2000",
                                 f"--screenshot={out / f's{p:02d}.png'}", file_url(path) + f"#{p}"])
-        print(f"\n[3] スクリーンショット {len(pages)} 枚 → {out}/sNN.png（Read で開いて目視確認）")
+        print(f"\n[3] スクリーンショット {len(pages)} 枚 → {out / 'sNN.png'}（Read で開いて目視確認）")
 
     print("\n[4] PDF 書き出し（エディターと同じ設定）")
     tmp = path.parent / f".~export_check_{os.getpid()}.html"

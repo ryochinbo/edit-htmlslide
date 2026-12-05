@@ -74,15 +74,26 @@ Copy-Item -Recurse -Force skills\html-slide-deck "$HOME\.claude\skills\"
 
 Claude Code を起動し直すとスキルが読み込まれます。「〇〇の説明資料を HTML スライドで作って」のように頼むと、このスキルが使われます。
 
-- スライドの点検（`check.py`）には Python 3 と Chrome / Edge が必要です（外部ライブラリは不要）。Mac は `python3 --version` で確認、なければ https://www.python.org/ からインストール。Windows は `winget install Python.Python.3.12` などで入れられます
+- スライドの点検（`check.py`）には Python 3 と Chrome / Edge が必要です（外部ライブラリは不要）
+  - Mac：`python3 --version` で確認。なければ https://www.python.org/ からインストール
+  - Windows：`py --version` で確認。なければ https://www.python.org/ のインストーラー（「Add python.exe to PATH」にチェック）か `winget install Python.Python.3.12` で入れます。Chrome がなくても Windows 標準の Edge で動きます
 - スキルを更新したときは、同じ手順でもう一度コピーしてください
 
 ## 起動（Windows）
 
-`エディター起動.bat` をダブルクリックします。ブラウザで http://localhost:5180/editor/ が開きます。
-終了するときは黒いウィンドウを閉じます。
+エクスプローラーで `エディター起動.bat` をダブルクリックします。黒いウィンドウ（コマンドプロンプト）が開き、少しするとブラウザで http://localhost:5180/editor/ が開きます。
+終了するときは黒いウィンドウを閉じます（または Ctrl+C）。
 
-コマンドで起動する場合は、リポジトリのフォルダで `node server.js` を実行し、ブラウザで http://localhost:5180/editor/ を開きます。
+- 「Windows によって PC が保護されました」と出た場合は「詳細情報」→「実行」を選びます
+- 「Node.js が見つかりません」と出る場合は、Node.js をインストール（上の手順 2）してから、もう一度ダブルクリックします。インストール直後は PC の再起動やサインアウトが必要なことがあります
+- すでに起動している場合は、ブラウザだけが開きます
+- ファイアウォールの確認が出た場合は「キャンセル」で構いません（エディターは自分の PC の中だけで使います）
+
+コマンドで起動する場合は、リポジトリのフォルダで PowerShell を開き（エクスプローラーのアドレス欄に `powershell` と入力して Enter）、次を実行してからブラウザで http://localhost:5180/editor/ を開きます。
+
+```powershell
+node server.js
+```
 
 ## 起動（Mac）
 

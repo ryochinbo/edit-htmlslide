@@ -1,13 +1,102 @@
 # HTMLスライドエディター
 
 `slides/` 以下のHTMLスライドを、PowerPointのようにブラウザ上で直接編集するツールです。
+Claude Code 用のスキル（`skills/html-slide-deck`）を入れると、このエディターで表示・編集できるスライド資料を Claude に作ってもらえます。
 
-## 起動
+## はじめに（インストール）
+
+### 1. 必要なもの
+
+| もの | 用途 | 必須 |
+|---|---|---|
+| Node.js 18 以上 | エディター本体（`server.js`）を動かす。追加パッケージ（npm install）は不要 | 必須 |
+| Google Chrome または Microsoft Edge | 編集画面の表示、PDF・画像の書き出し | 必須 |
+| Git | リポジトリの取得（ZIP ダウンロードでも可） | 任意 |
+| Claude Code ＋ Python 3 | スキルでスライドを作る・点検する（`check.py`） | スキルを使う場合 |
+
+### 2. Node.js のインストール
+
+すでに入っているかは、ターミナル（Windows は PowerShell）で次を実行して確かめます。`v18.x.x` 以上が表示されれば OK です。
+
+```sh
+node -v
+```
+
+**Mac**
+
+- かんたんな方法：https://nodejs.org/ja から「LTS（推奨版）」の macOS インストーラー（.pkg）をダウンロードして実行
+- Homebrew を使っている場合：
+
+  ```sh
+  brew install node
+  ```
+
+**Windows**
+
+- かんたんな方法：https://nodejs.org/ja から「LTS（推奨版）」の Windows インストーラー（.msi）をダウンロードして実行（設定はすべて既定のままで OK）
+- winget を使う場合（PowerShell）：
+
+  ```powershell
+  winget install OpenJS.NodeJS.LTS
+  ```
+
+インストール後は、開いていたターミナル／PowerShell をいったん閉じて開き直してから `node -v` を確認してください。
+
+### 3. このリポジトリを取得
+
+```sh
+git clone https://github.com/ryochinbo/edit-htmlslide.git
+cd edit-htmlslide
+```
+
+Git を使わない場合は、GitHub のページの「Code」→「Download ZIP」でダウンロードして、好きな場所に展開してください。
+
+### 4. Claude Code 用スキルを入れる（任意）
+
+`skills/html-slide-deck/` は、このエディターで表示・編集・再生・PDF 書き出しができる 1280×720 の HTML スライドを Claude Code に作らせるためのスキルです。
+フォルダごと、ユーザーのスキル置き場 `~/.claude/skills/`（Windows は `C:\Users\<ユーザー名>\.claude\skills\`）にコピーします。
+
+**Mac / Linux**
+
+```sh
+mkdir -p ~/.claude/skills
+cp -R skills/html-slide-deck ~/.claude/skills/
+```
+
+**Windows（PowerShell）**
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse -Force skills\html-slide-deck "$HOME\.claude\skills\"
+```
+
+コピーしたら、`~/.claude/skills/html-slide-deck/SKILL.md` の冒頭にあるエディターの場所（`/Users/ryoichi/repository/edit-htmlslide`）を、**自分がこのリポジトリを置いた場所**に書き換えてください。作ったスライドはそのフォルダの `slides/` に保存されます。
+
+Mac なら、リポジトリのフォルダで次を実行すると一度に書き換えられます。
+
+```sh
+sed -i '' "s#/Users/ryoichi/repository/edit-htmlslide#$(pwd)#g" ~/.claude/skills/html-slide-deck/SKILL.md
+```
+
+Claude Code を起動し直すとスキルが読み込まれます。「〇〇の説明資料を HTML スライドで作って」のように頼むと、このスキルが使われます。
+
+- スライドの点検（`check.py`）には Python 3 と Chrome / Edge が必要です（外部ライブラリは不要）。Mac は `python3 --version` で確認、なければ https://www.python.org/ からインストール。Windows は `winget install Python.Python.3.12` などで入れられます
+- スキルを更新したときは、同じ手順でもう一度コピーしてください
+
+## 起動（Windows）
 
 `エディター起動.bat` をダブルクリックします。ブラウザで http://localhost:5180/editor/ が開きます。
 終了するときは黒いウィンドウを閉じます。
 
-コマンドで起動する場合は `node server.js` を実行します（Node.js 18以上。追加パッケージは不要）。
+コマンドで起動する場合は、リポジトリのフォルダで `node server.js` を実行し、ブラウザで http://localhost:5180/editor/ を開きます。
+
+## 起動（Mac）
+
+`エディター起動.command` をダブルクリックします（Windowsの「Windowsのダイアログで選ぶ…」はMacでは使えないので、エディター内のファイル一覧から開いてください）。
+
+- 初回に「開発元が未確認のため開けません」と出た場合は、ファイルを右クリック（Control＋クリック）→「開く」を選びます
+- ダブルクリックで実行されない（実行権限がない）場合は、ターミナルで一度だけ `chmod +x エディター起動.command` を実行してください
+- ZIP で取得した場合などで「Node.js が見つかりません」と出るときは、Node.js のインストール（上の手順 2）を確認してください
 
 ## ファイルを開く
 
@@ -20,10 +109,6 @@
 
 画像などは相対パスで読み込むので、HTMLと `assets` フォルダなどは元の位置関係のまま置いてください。
 保存・PDF・画像の出力先は、開いたHTMLと同じフォルダです。
-
-## 起動（Mac）
-
-`エディター起動.command` をダブルクリックします（Windowsの「Windowsのダイアログで選ぶ…」はMacでは使えないので、エディター内のファイル一覧から開いてください）。
 
 ## 画面の構成
 

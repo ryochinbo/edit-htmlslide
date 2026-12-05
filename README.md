@@ -70,7 +70,7 @@ New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
 Copy-Item -Recurse -Force skills\html-slide-deck "$HOME\.claude\skills\"
 ```
 
-スライドを作るときは、保存先のフォルダを Claude が最初に聞いてきます。
+スライドは、Claude Code を起動したフォルダ（作業ディレクトリ）に作られます。別の場所に作りたいときは、依頼のときに保存先を伝えてください。
 
 Claude Code を起動し直すとスキルが読み込まれます。「〇〇の説明資料を HTML スライドで作って」のように頼むと、このスキルが使われます。
 
